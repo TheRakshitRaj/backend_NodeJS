@@ -1,6 +1,7 @@
 const express = require("express");
-
 const app = express();
+
+app.use(express.json()); 
 
 const users = [
   { id: 1, name: "Arjun", role: "student" },
@@ -15,17 +16,6 @@ app.get("/users", (req, res) => {
   res.status(200).json(users);
 });
 
-app.get("/user/test" , (req , res)=> {
-    console.log(req.params);
-    console.log("first code");
-    res.status(200).json(users);
-})
-
-app.get("/users/three", (req,res) => {
-    console.log(req.params);
-    console.log("Second code");
-    res.status(200).json(users);
-})
 app.get("/users/:id", (req, res) => {
   const userId = Number(req.params.id);
   const user = users.find(u => u.id === userId);
@@ -35,6 +25,26 @@ app.get("/users/:id", (req, res) => {
   }
 
   res.status(200).json(user);
+});
+
+app.post("/users", (req, res) => {
+  const newUser = req.body;
+
+  for(const user of newUser){
+    if(!user.name || !user.role) continue;
+    
+    users.push({
+      id: users.length + 1,
+      name: user.name,
+      role:user.role
+    })
+  }
+  // users.push(newUser);
+
+  res.status(201).json({
+    message: "User added successfully",
+    users
+  });
 });
 
 app.listen(3000, () => {
